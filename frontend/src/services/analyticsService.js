@@ -8,3 +8,5 @@ export const analyticsService = {
   spendingTrends: (months = 12) =>
     api.get("/analytics/spending-trends", { params: { months } }).then((r) => r.data),
 };
+
+

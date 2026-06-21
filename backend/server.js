@@ -1,5 +1,8 @@
 // server.js
 // Express application entry point — configures middleware, routes, and server lifecycle
+const dns = require("dns");
+dns.setDefaultResultOrder("ipv4first");
+
 
 require("dotenv").config();
 require("express-async-errors"); // Eliminates try/catch boilerplate in async handlers
