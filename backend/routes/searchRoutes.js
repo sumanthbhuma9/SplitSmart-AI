@@ -26,15 +26,29 @@ router.get("/", protect, async (req, res) => {
     return res.status(200).json({ success: true, results: [], total: 0 });
   }
 
-  // Build query using MongoDB $regex instead of fetching all and filtering in JS
+  // Escape regex special characters to prevent crashes
+  const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const safeQ = escapeRegex(q);
+
+  // Find groups whose name matches the search query
+  const matchingGroupIds = groups
+    .filter((g) => new RegExp(safeQ, "i").test(g.name))
+    .map((g) => g._id);
+
+  // Build query using MongoDB $regex
   const query = {
     groupId: groupId ? groupId : { $in: groupIds },
     isDeleted: { $ne: true },
     $or: [
-      { description: { $regex: q, $options: "i" } },
-      { category: { $regex: q, $options: "i" } },
+      { description: { $regex: safeQ, $options: "i" } },
+      { category: { $regex: safeQ, $options: "i" } },
     ],
   };
+
+  // If search matches any group names, include all expenses from those groups
+  if (matchingGroupIds.length > 0) {
+    query.$or.push({ groupId: { $in: matchingGroupIds } });
+  }
 
   if (category) query.category = category;
 
